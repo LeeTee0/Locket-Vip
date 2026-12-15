@@ -1,6 +1,8 @@
 # ===== Thawngs Locket Gold =====
+# v2 - fixed patterns, hardened realtime block
 [General]
 bypass-system = true
+ipv6 = false
 skip-proxy = 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, localhost, *.local, captive.apple.com
 tun-excluded-routes = 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/4
 dns-server = system
@@ -12,27 +14,29 @@ AND,((DOMAIN-SUFFIX,locketcamera.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN-SUFFIX,googleapis.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN-SUFFIX,cloudfunctions.net),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN-SUFFIX,gstatic.com),(PROTOCOL,UDP)),REJECT
+# Chan hanh vi realtime de Firebase khong ghi de co Gold
+DOMAIN,firebaseremoteconfigrealtime.googleapis.com,REJECT
 FINAL,DIRECT
 
 [Host]
-# Chan dong bo realtime de Firebase khong ghi de co Gold
+# Du phong cho dong REJECT o tren
 firebaseremoteconfigrealtime.googleapis.com = 0.0.0.0
 
 [Header Rewrite]
-# Xoa cache validator tang engine
-^https?:\/\/api\.revenuecat\.com\/.+ header-del If-None-Match
-^https?:\/\/api\.revenuecat\.com\/.+ header-del if-none-match
-^https?:\/\/api\.revenuecat\.com\/.+ header-del X-RevenueCat-ETag
-^https?:\/\/api\.revenuecat\.com\/.+ header-del x-revenuecat-etag
-^https?:\/\/api\.revenuecat\.com\/.+ header-del If-Modified-Since
-^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del If-None-Match
-^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del if-none-match
+# Xoa cache validator tang engine (dung .* de khong lot request root)
+^https?:\/\/api\.revenuecat\.com\/.* header-del If-None-Match
+^https?:\/\/api\.revenuecat\.com\/.* header-del if-none-match
+^https?:\/\/api\.revenuecat\.com\/.* header-del X-RevenueCat-ETag
+^https?:\/\/api\.revenuecat\.com\/.* header-del x-revenuecat-etag
+^https?:\/\/api\.revenuecat\.com\/.* header-del If-Modified-Since
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.* header-del If-None-Match
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.* header-del if-none-match
 
 [Script]
 hdr = type=http-request,pattern=^https?:\/\/api\.revenuecat\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-hdr.js,timeout=30
-rc = type=http-response,pattern=^https?:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers),script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rc.js,requires-body=true,max-size=-1,timeout=60
+rc = type=http-response,pattern=^https?:\/\/api\.revenuecat\.com\/.*\/(receipts|subscribers),script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rc.js,requires-body=true,max-size=-1,timeout=60
 rcfg = type=http-response,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rcfg.js,requires-body=true,max-size=-1,timeout=60
 
 [MITM]
 enable = true
-hostname = %APPEND% api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com, *.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net
+hostname = %APPEND% api.revenuecat.com, firebaseremoteconfig.googleapis.com, firebaseremoteconfigrealtime.googleapis.com, api.locketcamera.com, *.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net
