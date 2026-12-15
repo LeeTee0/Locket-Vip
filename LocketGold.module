@@ -1,5 +1,5 @@
 # ===== Thawngs Locket Gold =====
-# v2 - fixed patterns, hardened realtime block
+# v3 - QUIC chan toan cuc, fix 304, khong con phu thuoc AND theo domain
 [General]
 bypass-system = true
 ipv6 = false
@@ -8,22 +8,17 @@ tun-excluded-routes = 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 17
 dns-server = system
 
 [Rule]
-# Ep TCP: chan QUIC tren moi domain cua Locket + RevenueCat + Firebase
-AND,((DOMAIN-SUFFIX,revenuecat.com),(PROTOCOL,UDP)),REJECT
-AND,((DOMAIN-SUFFIX,locketcamera.com),(PROTOCOL,UDP)),REJECT
-AND,((DOMAIN-SUFFIX,googleapis.com),(PROTOCOL,UDP)),REJECT
-AND,((DOMAIN-SUFFIX,cloudfunctions.net),(PROTOCOL,UDP)),REJECT
-AND,((DOMAIN-SUFFIX,gstatic.com),(PROTOCOL,UDP)),REJECT
+# QUIC: chan toan bo UDP 443, khong phu thuoc parser AND theo domain
+AND,((PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 # Chan hanh vi realtime de Firebase khong ghi de co Gold
 DOMAIN,firebaseremoteconfigrealtime.googleapis.com,REJECT
 FINAL,DIRECT
 
 [Host]
-# Du phong cho dong REJECT o tren
 firebaseremoteconfigrealtime.googleapis.com = 0.0.0.0
 
 [Header Rewrite]
-# Xoa cache validator tang engine (dung .* de khong lot request root)
+# Xoa cache validator (dung .* de khong lot request root)
 ^https?:\/\/api\.revenuecat\.com\/.* header-del If-None-Match
 ^https?:\/\/api\.revenuecat\.com\/.* header-del if-none-match
 ^https?:\/\/api\.revenuecat\.com\/.* header-del X-RevenueCat-ETag
@@ -31,11 +26,14 @@ firebaseremoteconfigrealtime.googleapis.com = 0.0.0.0
 ^https?:\/\/api\.revenuecat\.com\/.* header-del If-Modified-Since
 ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.* header-del If-None-Match
 ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.* header-del if-none-match
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.* header-del If-Modified-Since
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.* header-del if-modified-since
 
 [Script]
 hdr = type=http-request,pattern=^https?:\/\/api\.revenuecat\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-hdr.js,timeout=30
 rc = type=http-response,pattern=^https?:\/\/api\.revenuecat\.com\/.*\/(receipts|subscribers),script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rc.js,requires-body=true,max-size=-1,timeout=60
 rcfg = type=http-response,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rcfg.js,requires-body=true,max-size=-1,timeout=60
+dbg = type=http-response,pattern=^https?:\/\/api\.locketcamera\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/vlg-dbg.js,requires-body=true,max-size=-1
 
 [MITM]
 enable = true
