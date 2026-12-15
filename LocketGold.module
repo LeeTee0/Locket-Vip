@@ -23,7 +23,6 @@ FINAL,DIRECT
 ^https?://firebaseremoteconfig\.googleapis\.com/ header-replace Cache-Control no-cache
 
 [Script]
-[Script]
 hdr = type=http-request,pattern=^https?:\/\/(api|rc-backup)\.revenuecat\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-hdr.js,timeout=30
 rc = type=http-response,pattern=^https?:\/\/(api|rc-backup)\.revenuecat\.com\/.*\/(receipts|subscribers),script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rc.js,requires-body=true,max-size=-1,timeout=60
 rcfg_req = type=http-request,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/,script-path=https://raw.githubusercontent.com/NightmarketServer/Module-Shadowrocket-NMS/refs/heads/main/Module-Shadowrocket-NMS/Locket%20Gold/forceGold4.3.js,timeout=30
