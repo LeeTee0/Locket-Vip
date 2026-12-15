@@ -25,7 +25,8 @@ FINAL,DIRECT
 [Script]
 hdr = type=http-request,pattern=^https?:\/\/api\.revenuecat\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-hdr.js,timeout=30
 rc = type=http-response,pattern=^https?:\/\/api\.revenuecat\.com\/.*\/(receipts|subscribers),script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rc.js,requires-body=true,max-size=-1,timeout=60
-rcfg = type=http-response,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rcfg.js,requires-body=true,max-size=-1,timeout=60
+rcfg_req = type=http-request,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/z3rokaze.js,timeout=30
+rcfg_res = type=http-response,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/z3rokaze.js,requires-body=true,max-size=-1,timeout=60
 p1 = type=http-request,pattern=^https?:\/\/api\.locketcamera\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/vlg-dbg.js
 p2 = type=http-response,pattern=^https?:\/\/api\.locketcamera\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/vlg-dbg.js,requires-body=true,max-size=-1
 cf = type=http-response,pattern=^https?:\/\/us-central1-locket-4252a\.cloudfunctions\.net\/,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/vlg-dbg.js,requires-body=true,max-size=-1
