@@ -1,5 +1,4 @@
-// v3.3: Fix headers (drop content-length/encoding) + string video_quality_mbps_num
-// Full Mic/Audio + 49 AI Filters (Upgraded Prompts) + 21 Frames + Captions 2027 + Intro Banner
+// v3.4: Fix AI Filters + Photobooth + Mic + Custom Color/Emoji Caption + Banner Thumbnail
 (function () {
   var o = {};
 
@@ -7,7 +6,7 @@
   var status = ($response && $response.status === 304) ? 200 : ($response ? $response.status : 200);
   var srcH = ($response && $response.headers) ? $response.headers : {};
   var headers = {};
-  var dropH = ["etag", "cache-control", "alt-svc", "content-length", "content-encoding"];
+  var dropH = ["etag", "cache-control", "alt-svc", "content-length", "content-encoding", "expires", "pragma"];
   var hKeys = Object.keys(srcH);
   for (var hi = 0; hi < hKeys.length; hi++) {
     var hk = hKeys[hi];
@@ -43,9 +42,10 @@
     "locket_views","long_captions","unlimited_friends","priority_support",
     "profile_badge","gold_since_badge","remove_ads","streak_recovery","streaks",
     "groups","private_mode","viewer_mode","close_friends","profile_cover",
-    "camera_filters","ai_filters","holiday_filters","filters","filter",
-    "camera_filter_sheet","microphone","video_sound","flash","ultra_wide",
-    "record_audio","video_audio","camera_audio","audio_recording","mic_button"
+    "camera_filters","ai_filters","locket_ai_filters","holiday_filters","filters","filter",
+    "photobooth","photobooth_frames","camera_filter_sheet","microphone","video_sound","flash","ultra_wide",
+    "record_audio","video_audio","camera_audio","audio_recording","mic_button",
+    "custom_captions","custom_caption","caption_color_picker","caption_emoji_picker"
   ];
   for (var i = 0; i < g.length; i++) o.entries[g[i] + "_enabled"] = "true";
 
@@ -54,7 +54,8 @@
     gold_user:"true", gold_active:"true", all_filters_free:"true",
     unlocked_filters:"true", free_filters_enabled:"true",
     filter_selection_enabled:"true", camera_filter_sheet_selection_enabled:"true",
-    camera_filters_enabled:"true", ai_filters_enabled:"true", holiday_filters_enabled:"true",
+    camera_filters_enabled:"true", ai_filters_enabled:"true", locket_ai_filters_enabled:"true",
+    holiday_filters_enabled:"true", photobooth_enabled:"true", photobooth_frames_enabled:"true",
     filter_paywall_enabled:"false", camera_filter_paywall_enabled:"false",
     filter_upsell_enabled:"false", require_gold_for_filters:"false",
     requires_gold_for_filters:"false", requires_gold_for_camera_filters:"false",
@@ -72,23 +73,28 @@
     // mic & audio
     microphone_enabled:"true", camera_microphone_enabled:"true",
     video_sound_enabled:"true", audio_enabled:"true", mic_enabled:"true",
-    audio_session_deactivation_enabled:"true",
+    audio_session_deactivation_enabled:"true", capture_audio_enabled:"true",
     record_audio_enabled:"true", video_audio_enabled:"true", camera_audio_enabled:"true",
     enable_microphone:"true", enable_mic:"true", enable_video_audio:"true",
     show_mic_button:"true", mic_button_enabled:"true", camera_mic_button_enabled:"true",
     allow_microphone:"true", can_record_audio:"true", audio_recording_enabled:"true",
-    sound_enabled:"true", mute_button_enabled:"true",
+    sound_enabled:"true", mute_button_enabled:"true", video_mic_default_on:"true",
     // filter button
     camera_filter_button_enabled:"true", show_camera_filter_button:"true",
     camera_filter_sheet_enabled:"true", allows_custom_filters:"true",
+    // custom caption + mau + icon
+    captions_enabled:"true", overlay_navigator_enabled:"true",
+    custom_caption_enabled:"true", custom_captions_enabled:"true",
+    caption_color_picker_enabled:"true", caption_custom_color_enabled:"true",
+    caption_emoji_picker_enabled:"true", caption_icon_picker_enabled:"true",
+    free_text_caption_enabled:"true", editable_captions_enabled:"true",
+    music_caption_enabled:"true", link_caption_link_enabled:"true",
     // chung
     cache_ttl_seconds:"0", client_cache_ttl_sec:"0",
     max_friends_count:"999999", friend_limit_mode:"disabled",
     country_code:"US", region_code:"US", is_us_user:"true",
     history_ads_mode:"off", sentry_sample_rate:"0",
-    upload_main_image_quality:"1.0", upload_main_image_size:"1440",
-    captions_enabled:"true", overlay_navigator_enabled:"true",
-    music_caption_enabled:"true", link_caption_link_enabled:"true"
+    upload_main_image_quality:"1.0", upload_main_image_size:"1440"
   };
   for (var f in flags) o.entries[f] = flags[f];
 
@@ -115,6 +121,8 @@
     fg.video_sound = "enabled";
     fg.record_audio = "enabled";
     fg.camera_audio = "enabled";
+    fg.custom_caption = "enabled";
+    fg.caption_color_picker = "enabled";
     o.entries.feature_gates = JSON.stringify(fg);
   } catch (e) {}
 
@@ -280,7 +288,7 @@
     celebrityUid: "locket_admin_custom", cameraFilterConfig: cfc
   });
 
-  // ---- Chu thich 2027 & bat trend ----
+  // ---- Chu thich tuy chinh (go chu + doi mau + chon icon) + 2027 ----
   function cap(id, text, c1, c2, emoji) {
     return {
       overlay_id: "caption:" + id, source: "remote",
@@ -292,19 +300,63 @@
     };
   }
 
+  function customCap(id, placeholder, c1, c2, emoji) {
+    return {
+      overlay_id: "caption:" + id, source: "remote",
+      caption: {
+        background: { colors: [c1, c2] },
+        icon: { data: emoji || "✏️", type: "emoji" },
+        max_lines: 2,
+        placeholder: placeholder,
+        text: "",
+        text_color: "#FFFFFF",
+        type: "custom_text",
+        editable: true,
+        allows_custom_color: true,
+        allows_custom_emoji: true
+      }
+    };
+  }
+
   function sec(id, title, items) {
     return { id: id, section: title, title: { en: title, vi: title }, items: items };
   }
 
+  // Dua custom & color_palette len dau de luon hien nut tu go chu + bang mau + icon
   var capTypes = [
-    "standard","poll","color_palette","review","music","location","weather",
+    "custom","color_palette","standard","poll","review","music","location","weather",
     "time","streak","star_sign","party_time","locket_count","good_morning","goodnight",
-    "ootd","miss_you","custom","thawngs_1","thawngs_2","thawngs_3","thawngs_4","thawngs_5","thawngs_6",
+    "ootd","miss_you","thawngs_1","thawngs_2","thawngs_3","thawngs_4","thawngs_5","thawngs_6",
     "thawngs_2027","hello_2027","tet_2027"
   ];
   o.entries.overlay_dynamic_captions = JSON.stringify(capTypes);
 
+  o.entries.custom_caption_config = JSON.stringify({
+    enabled: true,
+    allow_custom_text: true,
+    allow_emoji_picker: true,
+    allow_color_picker: true,
+    max_length: 60,
+    preset_gradients: [
+      ["#111827", "#374151"],
+      ["#DC2626", "#F59E0B"],
+      ["#1E1B4B", "#7C3AED"],
+      ["#065F46", "#10B981"],
+      ["#BE123C", "#FB7185"],
+      ["#1D4ED8", "#38BDF8"],
+      ["#EA580C", "#FACC15"],
+      ["#FF8FAB", "#FFE5EC"]
+    ]
+  });
+
   var overlayItems = [
+    sec("custom_studio","Tự Chỉnh Chữ, Màu & Icon", [
+      customCap("custom_free_dark","Gõ chữ + chọn icon...", "#111827", "#374151", "✨"),
+      customCap("custom_free_sunset","Nhập caption tự do...", "#DC2626", "#F59E0B", "🔥"),
+      customCap("custom_free_neon","Viết gì đó thật chill...", "#1E1B4B", "#7C3AED", "💜"),
+      customCap("custom_free_pink","Gõ chữ + đổi màu nền...", "#BE123C", "#FB7185", "💖"),
+      customCap("custom_free_ocean","Caption của riêng bạn...", "#0F172A", "#0EA5E9", "🌊")
+    ]),
     sec("thawngs","Thawngs", [
       cap("thawngs_1","Thawngs", "#111827", "#374151", "🖤"),
       cap("thawngs_2","by Thawngs", "#0F172A", "#1E40AF", "💙"),
@@ -393,7 +445,12 @@
     ])
   ];
   o.entries.overlay_items = JSON.stringify(overlayItems);
-  o.entries.overlays_v2_config = JSON.stringify({ suggestions_enabled: true });
+  o.entries.overlays_v2_config = JSON.stringify({
+    suggestions_enabled: true,
+    custom_text_enabled: true,
+    custom_color_enabled: true,
+    custom_emoji_enabled: true
+  });
 
   o.entries.journal_settings = JSON.stringify({
     debug_menu_enabled: false, focus_animation: true, compact_header: true,
@@ -405,8 +462,9 @@
 
   // ---- Thong bao gioi thieu kem anh khi mo Locket ----
   try {
-    var IMG_URL = "https://cdn.phototourl.com/anon/2026-12-16-9e6c1b1b-bfbc-4355-9291-fc3bd40ffbb2.jpg";
-    var COOLDOWN = 5 * 60 * 1000; // 5 phut hien 1 lan
+    // Dung anh truc tiep tu worker de tai < 0.3s, iOS khong bi timeout thumbnail
+    var IMG_URL = S + "stk_new_year_2026.png";
+    var COOLDOWN = 10 * 1000; // 10 giay de ban test ngay, on dinh thi doi thanh 5 * 60 * 1000
     var now = Date.now();
     var lastShown = Number($persistentStore.read("locket_intro_last_shown") || "0");
 
@@ -415,7 +473,7 @@
       $notification.post(
         "LEE QUANG THANG ✨",
         "Locket Custom 2027 • AI Filter & Photobooth",
-        "Chào mừng trở lại! Bản mod cá nhân hóa bởi Thawngs",
+        "Đã kích hoạt 49 AI Filter, 21 Khung & Caption Tự Chỉnh!",
         {
           "media-url": IMG_URL,
           "url": "https://github.com/leetee0"
