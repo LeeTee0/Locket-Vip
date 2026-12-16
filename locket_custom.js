@@ -823,16 +823,13 @@
           { overlay_id: "caption:poll", source: "local", caption: { type: "poll" } },
           { overlay_id: "caption:review", source: "local", caption: { type: "review" } },
           { overlay_id: "caption:locket_count", source: "local", caption: { type: "locket_count" } },
-          customCap("custom_free_dark", "Gõ chữ + chọn icon...", ["#111827", "#374151"], "✨"),
-          customCap("custom_free_sunset", "Nhập caption tự do...", ["#DC2626", "#F59E0B"], "🔥"),
-          customCap("custom_free_neon", "Viết gì đó thật chill...", ["#1E1B4B", "#7C3AED"], "💜")
         ]
       },
       {
-        section: "🖤 Thawngs",
+        section: "🦖 Design Thawngs",
         items: [
-          cap("thawngs_2", "Locket Gold by Thawngs", ["#0F172A", "#1E40AF"], "💙"),
-          cap("thawngs_3", "I'm Lee Quang Thang", ["#00F0FF", "#7000FF", "#FF007A"], "👑"),
+          cap("thawngs_2", "Locket Gold by Thawngs", ["#FFFF66", "#FFFF00"], "💛"),
+          cap("thawngs_3", "I'm Lee Quang Thang", ["#99FFFF", "#66FFFF", "#66FF33"], "👑"),
           cap("thawngs_2027", "Thawngs 2027", ["#0F172A", "#F59E0B"], "🔥")
         ]
       },
