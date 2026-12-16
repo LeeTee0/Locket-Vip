@@ -26,6 +26,8 @@ rc_locket = type=http-response,pattern=^https?:\/\/firebaseremoteconfig\.googlea
 # 4. Badge Locket (chỉ bắt đúng endpoint tài khoản, tránh dính chữ "me" trong "moment")
 badge = type=http-response,pattern=(?i)^https?:\/\/api\.locketcamera\.com\/.*\/(fetch|get|update)?(users?|profile|account|me)(v\d+)?(\/|$|\?),script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/lg-badge-v2.js,requires-body=true,max-size=-1,timeout=30
 
+LocketBadgeFix = type=http-response,pattern=^https:\/\/api\.locketcamera\.com\/(changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo),requires-body=1,max-size=0,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/locket_badge_fix.js
+
 [MITM]
 enable = true
 hostname = api.revenuecat.com, rc-backup.revenuecat.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com
