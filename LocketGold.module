@@ -1,4 +1,4 @@
-# Shadowrocket: 2026-12-16 (Fixed & Clean)
+# Shadowrocket: Locket Custom 2027 (Final Clean)
 [General]
 bypass-system = true
 ipv6 = false
@@ -7,23 +7,22 @@ tun-excluded-routes = 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 17
 dns-server = 1.1.1.1, 8.8.8.8
 
 [Rule]
-# Chặn HTTP/3 (QUIC) để ép toàn bộ về HTTPS cho MITM bắt được
+# Chặn HTTP/3 (QUIC) để ép toàn bộ kết nối về HTTPS (TCP) cho MITM giải mã được
 AND,((DOMAIN-SUFFIX,googleapis.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN-SUFFIX,locketcamera.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN-SUFFIX,revenuecat.com),(PROTOCOL,UDP)),REJECT
 FINAL,DIRECT
 
 [Script]
-# 1. Xóa cache/ETag cho RevenueCat và Firebase Remote Config
-hdr = type=http-request,pattern=^https?:\/\/((api|rc-backup)\.revenuecat\.com|firebaseremoteconfig\.googleapis\.com)\/,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-hdr.js,timeout=30
+# 1. RevenueCat v3.2.7 (Xóa cache/ETag ở bước request + kích hoạt Gold ở bước response)
+RC_Hdr = type=http-request,pattern=^https?:\/\/(api|rc-backup)\.revenuecat\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rc.js,timeout=30
+RC_Resp = type=http-response,pattern=^https?:\/\/(api|rc-backup)\.revenuecat\.com\/.*\/(receipts|subscribers),requires-body=true,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rc.js
 
-# 2. Xử lý gói Gold trên RevenueCat
-rc = type=http-response,pattern=^https?:\/\/(api|rc-backup)\.revenuecat\.com\/.*\/(receipts|subscribers),script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rc.js,requires-body=true,max-size=-1,timeout=60
+# 2. LocketCustom v3.5 (Xóa x-goog-if-none-match chống 304 + nạp 49 AI Filter, 21 Khung, Caption tự chỉnh & Popup trong app)
+LocketCustomHdr = type=http-request,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch,script-path=https://raw.githubusercontent.com/LeeTee0/Capcut/refs/heads/main/locket_custom.js,timeout=30
+LocketCustom = type=http-response,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch,requires-body=true,max-size=-1,timeout=30,script-path=https://raw.githubusercontent.com/LeeTee0/Capcut/refs/heads/main/locket_custom.js
 
-# 3. Nạp 49 AI Filter, 21 Khung, Caption 2027 & Banner (Chỉ bắt đúng Firebase Remote Config)
-LocketCustom = type=http-response,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch,requires-body=true,max-size=-1,timeout=30,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/locket_custom.js
-
-# 4. Giữ trạng thái bật/tắt Huy hiệu Gold trên Locket
+# 3. Giữ công tắc Huy hiệu Gold không bị server tự tắt
 LocketBadgeFix = type=http-response,pattern=^https?:\/\/api\.locketcamera\.com\/(v\d+\/)?(changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo),requires-body=true,max-size=-1,timeout=30,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/locket_badge_fix.js
 
 [MITM]
