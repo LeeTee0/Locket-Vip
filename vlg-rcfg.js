@@ -1,15 +1,15 @@
-// Thawngs Locket Gold - remote config unlock v3
-// v3: fix 304, etag, minFetchInterval, alt-svc, style AI filter, schema section
+// v3.1: fix 304/headers trong $done, cap nhat 2027, cap bat trend, banner gioi thieu
 var o = {};
 
 // --- chan 304 / cache / ha cap HTTP3 truoc khi parse ---
-if ($response.status === 304) $response.status = 200;
-delete $response.headers["ETag"];
-delete $response.headers["etag"];
-delete $response.headers["Cache-Control"];
-delete $response.headers["cache-control"];
-delete $response.headers["alt-svc"];
-delete $response.headers["Alt-Svc"];
+var status = $response.status === 304 ? 200 : $response.status;
+var headers = $response.headers || {};
+delete headers["ETag"];
+delete headers["etag"];
+delete headers["Cache-Control"];
+delete headers["cache-control"];
+delete headers["alt-svc"];
+delete headers["Alt-Svc"];
 
 try { o = JSON.parse($response.body || "") || {}; } catch (e) { o = {}; }
 
@@ -158,7 +158,7 @@ var aiF = [
  mkF("stk_jungle_leaf","Rừng Nhiệt Đới","Overgrow the background with plants seamlessly, keep subject in place.","#16A34A","#15803D",S+"stk_jungle_leaf.png"),
  mkF("stk_cute_zombie","Zombie Chibi","Turn them into a zombie keeping pose and expression identical.","#10B981","#8B5CF6",S+"stk_cute_zombie.png"),
  mkF("stk_fireworks","Pháo Hoa Rực Rỡ","Fill the night sky with fireworks reflecting colorful light on the subject.","#EC4899","#8B5CF6",S+"stk_fireworks.png"),
- mkF("stk_new_year_2026","Năm Mới 2026","Decorative glasses that say Happy New Year 2026, same pose.","#F59E0B","#EF4444",S+"stk_new_year_2026.png"),
+ mkF("stk_new_year_2027","Năm Mới 2027","Decorative glasses that say Happy New Year 2027, same pose.","#F59E0B","#EF4444",S+"stk_new_year_2026.png"),
  mkF("stk_harry_potter","Phù Thủy Hogwarts","Show them as a Harry Potter character in a house robe, same framing.","#740001","#D3A625",S+"stk_harry_potter.png"),
  mkF("stk_minecraft","Minecraft 3D","Make everything look built from Minecraft blocks and people as block characters.","#22C55E","#0EA5E9",S+"stk_minecraft.png"),
  mkF("stk_fire_flame","Ngọn Lửa Rực Cháy","Add a cinematic flame effect in front of the face, staged performance look.","#F97316","#EAB308",S+"stk_fire_flame.png"),
@@ -231,7 +231,7 @@ function grp(id, title, ids) {
 }
 
 var groups = [
- grp("grp_ai","AI Họa Hình & Art Toy",["stk_rose_flower","stk_watercolor_art","stk_fortnite_llama","stk_minecraft","stk_harry_potter","stk_new_year_2026","disco_lights"]),
+ grp("grp_ai","AI Họa Hình & Art Toy",["stk_rose_flower","stk_watercolor_art","stk_fortnite_llama","stk_minecraft","stk_harry_potter","stk_new_year_2027","disco_lights"]),
  grp("grp_studio","AI Studio & Thẩm Mỹ Hàn",["stk_dio_looksmaxing","stk_dio_influencer","stk_dio_braces","stk_dio_tatted","stk_dio_bearded","stk_dio_bob","stk_dio_bleached_hair","stk_dio_mohawk"]),
  grp("grp_costume","AI Trang Phục",["stk_superhero_cape","stk_pirate_hat","stk_dio_princess","stk_dio_cowboy","stk_dio_wedding","stk_dio_clown","stk_dio_santa","stk_dio_elf"]),
  grp("grp_scene","AI Bối Cảnh",["stk_volcano_lava","stk_rain_storm","stk_jungle_leaf","stk_ocean_underwater","stk_golden_hour","stk_frosty","stk_fireworks"]),
@@ -254,7 +254,7 @@ o.entries.celebrity_filter_config = JSON.stringify({
   celebrityUid: "locket_admin_custom", cameraFilterConfig: cfc
 });
 
-// ---- chu thich ----
+// ---- chu thich 2027 & bat trend ----
 function cap(id, text, c1, c2, emoji) {
   return { overlay_id: "caption:" + id, source: "remote",
     caption: { background: { colors: [c1, c2] },
@@ -262,14 +262,14 @@ function cap(id, text, c1, c2, emoji) {
       max_lines: 1, text: text, text_color: "#FFFFFF", type: "static_content" } };
 }
 
-// section giu ca "section" (ban cu) va "id"+"title" (ban moi)
 function sec(id, title, items) {
   return { id: id, section: title, title: { en: title, vi: title }, items: items };
 }
 
 var capTypes = ["standard","poll","color_palette","review","music","location","weather",
  "time","streak","star_sign","party_time","locket_count","good_morning","goodnight",
- "ootd","miss_you","custom","thawngs_1","thawngs_2","thawngs_3","thawngs_4","thawngs_5","thawngs_6"];
+ "ootd","miss_you","custom","thawngs_1","thawngs_2","thawngs_3","thawngs_4","thawngs_5","thawngs_6",
+ "thawngs_2027","hello_2027","tet_2027"];
 o.entries.overlay_dynamic_captions = JSON.stringify(capTypes);
 
 var overlayItems = [
@@ -279,7 +279,44 @@ var overlayItems = [
    cap("thawngs_3","Thawngs đây", "#4C1D95", "#7C3AED", "✨"),
    cap("thawngs_4","xem Thawngs nè", "#BE123C", "#FB7185", "👀"),
    cap("thawngs_5","Thawngs chụp đó", "#065F46", "#10B981", "📸"),
-   cap("thawngs_6","chill cùng Thawngs", "#1E293B", "#0EA5E9", "🌊")
+   cap("thawngs_6","chill cùng Thawngs", "#1E293B", "#0EA5E9", "🌊"),
+   cap("thawngs_2027","Thawngs 2027", "#0F172A", "#F59E0B", "🔥")
+ ]),
+ sec("new_year_2027","Chào 2027", [
+   cap("hello_2027","Hello 2027!", "#DC2626", "#F59E0B", "🎆"),
+   cap("countdown_2027","Countdown 2027", "#1E1B4B", "#7C3AED", "🥂"),
+   cap("manifest_2027","Manifest 2027 giàu to", "#065F46", "#F59E0B", "💰"),
+   cap("tet_2027","Tết 2027 tới rồi", "#B91C1C", "#FBBF24", "🧧"),
+   cap("dinh_mui_2027","Đinh Mùi bứt phá", "#991B1B", "#F97316", "🐐"),
+   cap("new_me_2027","2027 phiên bản mới", "#312E81", "#38BDF8", "✨"),
+   cap("li_xi_2027","Xin nhẹ phong bao lì xì", "#DC2626", "#EF4444", "🧧"),
+   cap("van_su_2027","2027 vạn sự như ý", "#BE185D", "#F472B6", "🌸"),
+   cap("thoat_e_2027","2027 thoát ế thành công", "#E11D48", "#FB7185", "💘"),
+   cap("khong_deadline_2027","2027 né hết deadline", "#0F766E", "#2DD4BF", "🕊️")
+ ]),
+ sec("gen_z","Gen Z Bắt Trend", [
+   cap("dinh_noc","Đỉnh nóc kịch trần", "#EA580C", "#FACC15", "🔥"),
+   cap("vo_tri","Khoảnh khắc vô tri", "#475569", "#94A3B8", "🫠"),
+   cap("kiep_nan_82","Kiếp nạn thứ 82", "#7F1D1D", "#EF4444", "🌪️"),
+   cap("chua_lanh","Đi chữa lành", "#047857", "#34D399", "🌿"),
+   cap("mai_keo","Mãi keo mãi mận", "#9D174D", "#F472B6", "💅"),
+   cap("flex_nhe","Flex nhẹ thôi nha", "#1D4ED8", "#38BDF8", "💎"),
+   cap("toi_cong_chuyen","Tới công chuyện luôn", "#B91C1C", "#F97316", "🚨"),
+   cap("het_nuoc_cham","Ngon hết nước chấm", "#0F766E", "#2DD4BF", "👌"),
+   cap("chay_pho","Lên đồ cháy phố", "#18181B", "#F59E0B", "⚡"),
+   cap("over_hop","Over hợp luôn á", "#6D28D9", "#EC4899", "✨"),
+   cap("kho_chiu","Khó chịu vô cùng", "#334155", "#EF4444", "😤"),
+   cap("cuu_be","Cứu bé với trời ơi", "#DC2626", "#FB7185", "🆘"),
+   cap("toang_that_roi","Toang thật rồi", "#F44336", "#B71C1C", "🐉"),
+   cap("hong_drama","Hóng drama", "#8A2387", "#F27121", "🍿"),
+   cap("cuoi_vcl","Cười vcl m oi", "#F7971E", "#FFEE58", "😂"),
+   cap("vl_m_oi","vl m ơi?", "#1F1C2C", "#C9D6FF", "😳"),
+   cap("check_var","Check VAR liền", "#11998E", "#38EF7D", "📺"),
+   cap("oach_xa_lach","oách xà lách", "#11998E", "#38EF7D", "🥬"),
+   cap("het_cuu","Này là hết cứu", "#607D8B", "#455A64", "❌"),
+   cap("dien_anh","Quá là điện ảnh", "#26A69A", "#00897B", "🎬"),
+   cap("deadline","Deadline dí tụt quần", "#ED213A", "#93291E", "🔥"),
+   cap("tien_dau_ma_tieu","Tiền đâu mà tiêu", "#11998E", "#38EF7D", "💸")
  ]),
  sec("decorative","Decorative", [
    cap("ngu_ngon","Ngủ ngon", "#312E81", "#6366F1", "🌙"),
@@ -296,6 +333,9 @@ var overlayItems = [
    cap("mixue_time","Mixue Time!", "#FFF9C4", "#F8BBD0", "🍦")
  ]),
  sec("tinh_yeu","Tình yêu", [
+   cap("com_tro","Phát cơm tró nhẹ", "#E11D48", "#FDA4AF", "🍚"),
+   cap("me_chu_e","Mê chữ ê kéo dài", "#DB2777", "#F9A8D4", "😍"),
+   cap("dinh_cua_chop","Người yêu đỉnh của chóp", "#BE123C", "#FB7185", "💖"),
    cap("em_nho_anhh","em nhớ anhh", "#FF6B81", "#FFB3C6", "🥺"),
    cap("i_love_you","i love you", "#FF8FAB", "#FFE5EC", "💗"),
    cap("cho_hun_mieng","cho hun miếng coi", "#F3AFC7", "#F4C9BB", "😘"),
@@ -307,19 +347,10 @@ var overlayItems = [
    cap("dating_time","Dating Time!", "#E91E63", "#F44336", "💕"),
    cap("wedding_time","Đám cưới nè!", "#FFE4E1", "#E73C7E", "💍")
  ]),
- sec("gen_z","Gen Z", [
-   cap("toang_that_roi","Toang thật rồi", "#F44336", "#B71C1C", "🐉"),
-   cap("hong_drama","Hóng drama", "#8A2387", "#F27121", "🍿"),
-   cap("cuoi_vcl","Cười vcl m oi", "#F7971E", "#FFEE58", "😂"),
-   cap("vl_m_oi","vl m ơi?", "#1F1C2C", "#C9D6FF", "😳"),
-   cap("check_var","Check VAR liền", "#11998E", "#38EF7D", "📺"),
-   cap("oach_xa_lach","oách xà lách", "#11998E", "#38EF7D", "🥬"),
-   cap("het_cuu","Này là hết cứu", "#607D8B", "#455A64", "❌"),
-   cap("dien_anh","Quá là điện ảnh", "#26A69A", "#00897B", "📷"),
-   cap("deadline","Deadline dí tụt quần", "#ED213A", "#93291E", "🔥"),
-   cap("tien_dau_ma_tieu","Tiền đâu mà tiêu", "#11998E", "#38EF7D", "💸")
- ]),
  sec("tam_trang","Tâm trạng", [
+   cap("het_pin","Hết pin cần sạc gấp", "#334155", "#64748B", "🪫"),
+   cap("an_cu","Tạm ẩn cư vài hôm", "#1E293B", "#475569", "😶‍🌫️"),
+   cap("luoi_xinh","Lười nhưng vẫn xinh", "#7C3AED", "#C4B5FD", "🦥"),
    cap("on_that","Bất ổn thật sự", "#636363", "#A2AB58", "🫠"),
    cap("khong_cam_xuc","Không cảm xúc", "#434343", "#000000", "🗿"),
    cap("tram_cam_nhe","Trầm cảm nhẹ", "#1F1C2C", "#928DAB", "🫠"),
@@ -340,4 +371,25 @@ o.entries.journal_settings = JSON.stringify({
   overlay_indicators: { location: true, music: true, static_content: true, weather: true }
 });
 
-$done({ body: JSON.stringify(o) });
+// ---- thong bao gioi thieu kem anh khi mo Locket ----
+(function showIntroBanner() {
+  var IMG_URL = "https://cdn.phototourl.com/anon/2026-12-16-9e6c1b1b-bfbc-4355-9291-fc3bd40ffbb2.jpg";
+  var COOLDOWN = 5 * 60 * 1000; // 5 phut hien 1 lan
+  var now = Date.now();
+  var lastShown = Number($persistentStore.read("locket_intro_last_shown") || "0");
+
+  if (now - lastShown > COOLDOWN) {
+    $persistentStore.write(String(now), "locket_intro_last_shown");
+    $notification.post(
+      "LEE QUANG THANG ✨",
+      "Locket Custom 2027 • AI Filter & Photobooth",
+      "Chào mừng trở lại! Bản mod cá nhân hóa bởi Thawngs",
+      {
+        "media-url": IMG_URL,
+        "url": "https://github.com/leetee0"
+      }
+    );
+  }
+})();
+
+$done({ status: status, headers: headers, body: JSON.stringify(o) });
