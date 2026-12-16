@@ -21,7 +21,7 @@ hdr = type=http-request,pattern=^https?:\/\/((api|rc-backup)\.revenuecat\.com|fi
 rc = type=http-response,pattern=^https?:\/\/(api|rc-backup)\.revenuecat\.com\/.*\/(receipts|subscribers),script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rc.js,requires-body=true,max-size=-1,timeout=60
 
 # 3. Nạp 49 AI Filter, 21 Khung, Caption 2027 & Banner (Chỉ bắt đúng Firebase Remote Config)
-LocketCustom = type=http-response,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch,requires-body=true,max-size=-1,timeout=30,script-path=https://raw.githubusercontent.com/LeeTee0/Capcut/refs/heads/main/locket_custom.js 
+LocketCustom = type=http-response,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch,requires-body=true,max-size=-1,timeout=30,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/locket_custom.js
 
 # 4. Giữ trạng thái bật/tắt Huy hiệu Gold trên Locket
 LocketBadgeFix = type=http-response,pattern=^https?:\/\/api\.locketcamera\.com\/(v\d+\/)?(changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo),requires-body=true,max-size=-1,timeout=30,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/locket_badge_fix.js
