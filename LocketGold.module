@@ -1,3 +1,4 @@
+# Shadowrocket: 2026-12-16 00:36:39
 [General]
 bypass-system = true
 ipv6 = false
@@ -11,25 +12,18 @@ AND,((protocol,udp),(dest-port,443),(domain-suffix,googleapis.com)),REJECT
 DOMAIN,firebaseremoteconfigrealtime.googleapis.com,REJECT
 FINAL,DIRECT
 
-[Rewrite]
-# RevenueCat
-^https?://api\.revenuecat\.com/ header-del If-None-Match
-^https?://api\.revenuecat\.com/ header-del If-Modified-Since
-^https?://api\.revenuecat\.com/ header-del X-RevenueCat-ETag
-^https?://api\.revenuecat\.com/ header-replace Cache-Control no-cache
-# Firebase Remote Config REST - BẮT BUỘC, đây là chỗ trước đó chết
-^https?://firebaseremoteconfig\.googleapis\.com/ header-del If-None-Match
-^https?://firebaseremoteconfig\.googleapis\.com/ header-del If-Modified-Since
-^https?://firebaseremoteconfig\.googleapis\.com/ header-replace Cache-Control no-cache
-
 [Script]
-hdr = type=http-request,pattern=^https?:\/\/(api|rc-backup)\.revenuecat\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-hdr.js,timeout=30
-rc = type=http-response,pattern=^https?:\/\/(api|rc-backup)\.revenuecat\.com\/.*\/(receipts|subscribers),script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rc.js,requires-body=true,max-size=-1,timeout=60
-rcfg_req = type=http-request,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/,script-path=https://raw.githubusercontent.com/NightmarketServer/Module-Shadowrocket-NMS/refs/heads/main/Module-Shadowrocket-NMS/Locket%20Gold/forceGold4.3.js,timeout=30
-rcfg_res = type=http-response,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/,script-path=https://raw.githubusercontent.com/NightmarketServer/Module-Shadowrocket-NMS/refs/heads/main/Module-Shadowrocket-NMS/Locket%20Gold/forceGold4.3.js,requires-body=true,max-size=-1,timeout=60
+hdr = type=http-request,pattern=^https?:\/\/api\.revenuecat\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-hdr.js,timeout=30
+rc = type=http-response,pattern=^https?:\/\/api\.revenuecat\.com\/.*\/(receipts|subscribers),script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rc.js,requires-body=true,max-size=-1,timeout=60
+rcfg = type=http-response,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rcfg.js,requires-body=true,max-size=-1,timeout=60
+p1 = type=http-request,pattern=^https?:\/\/api\.locketcamera\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/vlg-dbg.js
+p2 = type=http-response,pattern=^https?:\/\/api\.locketcamera\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/vlg-dbg.js,requires-body=true,max-size=-1
+cf = type=http-response,pattern=^https?:\/\/us-central1-locket-4252a\.cloudfunctions\.net\/,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/vlg-dbg.js,requires-body=true,max-size=-1
 badge = type=http-response,pattern=^https?:\/\/api\.locketcamera\.com\/,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/lg-badge-v2.js,requires-body=true,max-size=-1,timeout=30
-locketmino_AI_Gen = type=http-request,pattern=^https?://us-central1-locket-4252a\.cloudfunctions\.net/(generateFilteredImage|generateFilter|applyFilter|aiFilter|getFilters|createFilter|changeProfileInfo).*,requires-body=1,max-size=10485760,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/lg-ai-mock-v3.js
+# 1. Bắt và sửa phản hồi cấu hình từ API Locket & Firebase Remote Config
+Locket_Config_Patch = type=http-response,pattern=^https:\/\/(api\.locketcamera\.com|firebaseremoteconfig\.googleapis\.com)\/.*,requires-body=1,max-size=0,timeout=10,script-path=https://raw.githubusercontent.com/LeeTee0/Capcut/refs/heads/main/locket_custom.js
+# 2. Theo dõi gói tin metadata khi đăng ảnh/video lên Locket
+Locket_Upload_Inspect = type=http-request,pattern=^https:\/\/api\.locketcamera\.com\/.*(post|moment|upload).*,requires-body=1,max-size=0,timeout=10,script-path=https://raw.githubusercontent.com/LeeTee0/Capcut/refs/heads/main/locket_custom.js
 
 [MITM]
-enable = true
 hostname = %APPEND% api.revenuecat.com, rc-backup.revenuecat.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com, *.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net
