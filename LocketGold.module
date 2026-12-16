@@ -1,4 +1,4 @@
-# Shadowrocket: 2026-12-16 (Fixed)
+# Shadowrocket: 2026-12-16 (Optimized)
 [General]
 bypass-system = true
 ipv6 = false
@@ -7,24 +7,25 @@ tun-excluded-routes = 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 17
 dns-server = 1.1.1.1, 8.8.8.8
 
 [Rule]
-# Chặn QUIC cho googleapis để ép chạy HTTP/1.1-2 giúp MITM đọc được body
+# Chặn QUIC cho googleapis và revenuecat để ép HTTP/1.1-2 giúp MITM ổn định
 AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,googleapis.com)),REJECT
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,revenuecat.com)),REJECT
 DOMAIN,firebaseremoteconfigrealtime.googleapis.com,REJECT
 FINAL,DIRECT
 
 [Script]
-# 1. Xóa cache/ETag cho cả RevenueCat và Firebase Remote Config
-hdr = type=http-request,pattern=^https?:\/\/(api\.revenuecat\.com|firebaseremoteconfig\.googleapis\.com)\/,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-hdr.js,timeout=30
+# 1. Xóa cache/ETag cho cả RevenueCat (chính + backup) và Firebase Remote Config
+hdr = type=http-request,pattern=^https?:\/\/((api|rc-backup)\.revenuecat\.com|firebaseremoteconfig\.googleapis\.com)\/,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-hdr.js,timeout=30
 
 # 2. Xử lý RevenueCat
-rc = type=http-response,pattern=^https?:\/\/api\.revenuecat\.com\/.*\/(receipts|subscribers),script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rc.js,requires-body=true,max-size=-1,timeout=60
+rc = type=http-response,pattern=^https?:\/\/(api|rc-backup)\.revenuecat\.com\/.*\/(receipts|subscribers),script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/vlg-rc.js,requires-body=true,max-size=-1,timeout=60
 
 # 3. Nạp 49 AI Filter, 21 Khung, Caption 2027 & Banner giới thiệu
 rc_locket = type=http-response,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch,script-path=https://raw.githubusercontent.com/LeeTee0/Capcut/refs/heads/main/locket_custom.js,requires-body=true,max-size=-1,timeout=60
 
-# 4. Badge Locket
-badge = type=http-response,pattern=(?i)^https?:\/\/api\.locketcamera\.com\/.*(user|profile|account|me),script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/lg-badge-v2.js,requires-body=true,max-size=-1,timeout=30
+# 4. Badge Locket (chỉ bắt đúng endpoint tài khoản, tránh dính chữ "me" trong "moment")
+badge = type=http-response,pattern=(?i)^https?:\/\/api\.locketcamera\.com\/.*\/(fetch|get|update)?(users?|profile|account|me)(v\d+)?(\/|$|\?),script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/lg-badge-v2.js,requires-body=true,max-size=-1,timeout=30
 
 [MITM]
 enable = true
-hostname = api.revenuecat.com, rc-backup.revenuecat.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com, *.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net
+hostname = api.revenuecat.com, rc-backup.revenuecat.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com
