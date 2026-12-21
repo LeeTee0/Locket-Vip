@@ -23,7 +23,7 @@ LocketCustomHdr = type=http-request,pattern=^https?:\/\/firebaseremoteconfig\.go
 LocketCustom = type=http-response,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*\/namespaces\/firebase:fetch,requires-body=true,max-size=-1,timeout=30,script-path=https://raw.githubusercontent.com/LeeTee0/Locket-Vip/refs/heads/main/locket_custom.js
 
 # 3. Giữ công tắc Huy hiệu Gold không bị server tự tắt
-LocketBadgeFix = type=http-response,pattern=^https?:\/\/api\.locketcamera\.com\/(v\d+\/)?(changeProfileInfo|fetchUserV2|fetchUser|getAccountInfo),requires-body=true,max-size=-1,timeout=30,script-path=https://raw.githubusercontent.com/LeeTee0/locket-script/refs/heads/main/locket_badge_fix.js
+LQT_Locket_Badge = type=http-response, pattern=^https?:\/\/api\.locketcamera\.com\/fetchUserV2(?:\?.*)?$, script-path=https://raw.githubusercontent.com/LeeTee0/Youtube-Premium/refs/heads/main/Thawngs_Badge.js?v=2.2.68, requires-body=1, max-size=-1, timeout=5
 
 [MITM]
 enable = true
