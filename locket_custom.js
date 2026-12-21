@@ -1,6 +1,6 @@
 /***********************************************
 > Locket Custom v3.5 - by Lê Quang Thắng (Thawngs)
-> Full Gold 60s + Full Mic + 49 AI Filters + 21 Photobooth Frames
+> Full Gold 60s + Full Mic + Camera Styles
 > Custom Captions (Text/Color/Emoji) + Captions 2027 + In-App Intro Popup
 ***********************************************/
 
@@ -73,21 +73,9 @@
     app_icon_picker: "enabled", appIconPicker: "enabled",
     camera_roll: "enabled", cameraRoll: "enabled",
     camera_theme: "enabled", cameraTheme: "enabled",
-    camera_filter_sheet: "enabled", cameraFilterSheet: "enabled",
-    camera_filters: "enabled", cameraFilters: "enabled",
-    custom_filters: "enabled", customFilters: "enabled",
-    allows_custom_filters: "enabled", allowsCustomFilters: "enabled",
-    custom_filter_generation: "enabled", customFilterGeneration: "enabled",
-    ai_looks: "enabled", aiLooks: "enabled",
-    ai_filters: "enabled", aiFilters: "enabled",
-    ai_generation: "enabled", aiGeneration: "enabled",
-    create_look: "enabled", createLook: "enabled",
-    create_looks: "enabled", createLooks: "enabled",
-    generative_filters: "enabled", generativeFilters: "enabled",
-    generative_ai: "enabled", generativeAi: "enabled",
-    prompt_filters: "enabled", promptFilters: "enabled",
-    custom_appearance: "enabled", customAppearance: "enabled",
-    makeover: "enabled", makeoverEnabled: "enabled",
+    gold_camera_themes: "enabled",
+    camera_styles: "enabled", cameraStyles: "enabled", camera_styles_enabled: "enabled",
+    camera_viewfinder_controls: "enabled", cameraViewfinderControls: "enabled",
     locket_views: "enabled", locketViews: "enabled",
     long_captions: "enabled", longCaptions: "enabled",
     custom_captions: "enabled", customCaptions: "enabled",
@@ -109,7 +97,6 @@
     custom_widget_frames: "enabled", customWidgetFrames: "enabled",
     streak_recovery: "enabled", streakRecovery: "enabled",
     holiday_effects: "enabled", holidayEffects: "enabled",
-    holiday_filters: "enabled", holidayFilters: "enabled",
     holiday_moments: "enabled", holidayMoments: "enabled",
     view_holiday_moments: "enabled", viewHolidayMoments: "enabled",
     can_view_holiday_effects: "enabled", canViewHolidayEffects: "enabled",
@@ -119,8 +106,7 @@
     past_moments: "enabled", pastMoments: "enabled",
     all_access: "enabled", allAccess: "enabled",
     gold_entitlement: "enabled", goldEntitlement: "enabled",
-    camera_filter_holidays: "enabled", cameraFilterHolidays: "enabled",
-    effects: "enabled", filter_packs: "enabled", filterPacks: "enabled",
+    effects: "enabled",
     moment_effects: "enabled", momentEffects: "enabled",
     moment_reactions_effects: "enabled", momentReactionsEffects: "enabled",
     calendar_rewind: "enabled", calendarRewind: "enabled",
@@ -179,15 +165,15 @@
 
     // Popup giới thiệu hiển thị trực tiếp BÊN TRONG ứng dụng Locket
     feature_discovery_popup_config: JSON.stringify({
-      tag: "THAWNGS 2027",
+      tag: "Locket Gold",
       tag_gradient: true,
       tag_style: "gold_gradient",
-      title: "LEE QUANG THANG ✨",
+      title: "Lee Quang Thắng ✨",
       feature_set: [
         {
-          title: "👑 Locket Thawngs 2027 • Gold 60s",
-          body: "Đã kích hoạt 49 AI Filter, 21 Khung Photobooth, Full Mic & Caption tự chỉnh màu/icon | by Thawngs",
-          imageURL: "https://cdn.phototourl.com/anon/2026-12-16-9e6c1b1b-bfbc-4355-9291-fc3bd40ffbb2.jpg"
+          title: "Locket Thawngs 2027",
+          body: "Locket Gold đã kích hoạt 💛",
+          imageURL: "https://ibb.co/Ld1v4wcP"
         }
       ],
       primary_button_title: "Bắt đầu",
@@ -198,29 +184,12 @@
       use_local_time_zone: true
     }),
 
-    // Cờ Gold & Filter
+    // Cờ Gold & Hiệu ứng lễ hội
     is_gold: "true", has_gold: "true", is_gold_user: "true",
     user_is_gold: "true", gold_user: "true", gold_active: "true",
-    all_filters_free: "true", unlocked_filters: "true", free_filters_enabled: "true",
-    filter_selection_enabled: "true", camera_filter_sheet_selection_enabled: "true",
-    holiday_effects_enabled: "true", holiday_filters_enabled: "true",
-    holiday_moments_enabled: "true", camera_filter_holidays_enabled: "true",
+    holiday_effects_enabled: "true",
+    holiday_moments_enabled: "true",
     can_view_holiday_effects: "true", view_holiday_moments: "true",
-    camera_filters_enabled: "true", camera_filter_sheet_enabled: "true",
-    camera_filter_button_enabled: "true", show_camera_filter_button: "true",
-    allows_custom_filters: "true", show_filter_button: "true",
-    custom_filters_enabled: "true", custom_filters_unlocked: "true",
-    custom_filter_quota: "9999", custom_filters_max_per_day: "9999",
-    unlimited_custom_filters: "true",
-    ai_filters_enabled: "true", ai_looks_enabled: "true",
-    create_look_enabled: "true", create_looks_enabled: "true",
-    generative_filters_enabled: "true", makeover_enabled: "true",
-    custom_appearance_enabled: "true",
-    filter_paywall_enabled: "false", camera_filter_paywall_enabled: "false",
-    filter_upsell_enabled: "false", require_gold_for_filters: "false",
-    requires_gold_for_filters: "false", requires_gold_for_camera_filters: "false",
-    camera_filter_requires_gold: "false", ai_filters_require_gold: "false",
-    camera_filter_gold_only: "false", filter_gold_only: "false",
     share_history_prompt_enabled: "false",
     android_subscribe_gold_button_enabled: "false",
 
@@ -277,7 +246,7 @@
   });
 
   // ============================================================
-  // 3. CAMERA, VIDEO 60S, FULL MIC & 49 AI FILTERS + 21 PHOTOBOOTH
+  // 3. CAMERA, VIDEO 60S, FULL MIC & CAMERA STYLES
   // ============================================================
   var MY_VIDEO_DURATION = 60.0;
   var durationStr = "60.0";
@@ -292,14 +261,12 @@
     flash_button: true, flashButton: true,
     telephoto: true, srgb: true, lanczos: true,
     hdr: true, hdr_video: true, stabilization: true, fps_60: true,
-    filters: true, effects: true,
+    effects: true,
     microphone: true, mic: true, mic_button: true, micButton: true,
     show_mic_button: true, showMicButton: true, enable_mic: true, enableMic: true,
     microphone_enabled: true, audio: true, record_audio: true, recordAudio: true,
     video_sound: true, videoSound: true, sound_enabled: true,
     mute_button: true, muteButton: true,
-    showFilterButton: true, show_filter_button: true, filter_button: true,
-    allowsCustomFilters: true, sheetEnabled: true, openSheetImmediately: false,
     quality_mbps: 0.9, qualityMbps: 0.9
   };
 
@@ -330,170 +297,38 @@
     gold: { maximum_duration: 60000, size: 1080, file_type: "mp4", video_codec: "h265" }
   });
 
-  // ---- 49 Bộ lọc AI (Upgraded Prompts) + 21 Khung Photobooth ----
-  var S  = "https://locket-vip.mhiep20077.workers.dev/assets/stickers/";
-  var FR = "https://locket-vip.mhiep20077.workers.dev/assets/frames/";
-  var U  = "https://uplocket.io.vn/uploads/stickers/";
-
-  function mkF(id, name, prompt, c1, c2, url, cat) {
-    var ic = { url: url, iconUrl: url, remoteImage: url, sfSymbol: "sparkles", symbol: "sparkles", emoji: "" };
-    return {
-      uid: id, id: id, name: name, category: cat || "AI",
-      prompt: prompt, productUrl: null,
-      colors: [c1, c2], captureButtonColors: [c1, c2],
-      icon: ic, textColor: "#FFFFFF", style: "normal", overlay: true,
-      overlayImageUrl: url, overlayImageURL: url, imageUrl: url, iconUrl: url,
-      referenceImages: [], requires_gold: false, requiresGold: false,
-      is_gold: false, isGold: false, unlocked: true, is_unlocked: true,
-      isUnlocked: true, free: true, allowsTryFilter: true, allows_try_filter: true,
-      tryButtonEnabled: true, try_button_enabled: true,
-      type: "normal", filterType: "normal"
-    };
-  }
-
-  function mkFrame(id, name, file) {
-    var url = FR + file + ".png";
-    var r = mkF(id, name, file, "#FFB6C1", "#FF69B4", url, "Photobooth");
-    r.style = "cutout"; r.filterType = "cutout"; r.type = "frame";
-    return r;
-  }
-
-  var aiF = [
-    mkF("stk_rose_flower","Ngậm Hoa Hồng","Photorealistic edit: preserve the person's exact facial features, identity, pose, and background, holding a fresh deep-red rose stem gently in their mouth with realistic petals, natural shadows on the lips, and matching ambient lighting.","#E11D48","#FB7185",S+"stk_rose_flower.png"),
-    mkF("stk_shrek_ogre","Tai Ogre Shrek","Photorealistic fantasy portrait: transform the person into a realistic Shrek-style ogre with textured olive-green skin and iconic trumpet-shaped ears, strictly preserving their exact facial structure, eyes, expression, hairstyle, and natural lighting.","#84CC16","#65A30D",S+"stk_shrek_ogre.png"),
-    mkF("stk_superhero_cape","Siêu Anh Hùng","Cinematic photorealistic portrait: dress the person in a detailed blue-and-red modern superhero suit with subtle fabric texture and a flowing red cape, strictly preserving their exact face, identity, pose, and background with dramatic natural rim lighting.","#DC2626","#FBBF24",S+"stk_superhero_cape.png"),
-    mkF("stk_spooky_ghost","Bóng Ma Nhỏ","Photorealistic edit: keep the person's exact face, pose, and lighting unchanged, subtly adding a translucent, eerie Victorian-style ghost figure partially blurred in the distant background with realistic atmospheric haze.","#38BDF8","#818CF8",S+"stk_spooky_ghost.png"),
-    mkF("stk_pirate_hat","Mũ Cướp Biển","Cinematic photorealistic portrait: dress the person in a weathered Caribbean pirate captain outfit with a leather tricorn hat, textured coat, and subtle gold accessories, preserving their exact face, expression, and pose under warm moody lighting.","#0F172A","#E2E8F0",S+"stk_pirate_hat.png"),
-    mkF("stk_volcano_lava","Núi Lửa Dung Nham","Cinematic photorealistic scene: keep the person's exact face, identity, and pose rooted in place while replacing the surrounding ground and background with glowing molten lava rivers, floating embers, and warm orange under-lighting reflecting naturally on their clothes and face.","#EA580C","#EF4444",S+"stk_volcano_lava.png"),
-    mkF("stk_rain_storm","Mưa Bão Sấm Sét","Dramatic cinematic portrait: preserve the person's exact face and pose, dressed in a windswept dark vintage trench coat in a moody rainstorm with fine raindrops, wet hair strands, overcast teal-blue lighting, and distant soft lightning.","#3B82F6","#6366F1",S+"stk_rain_storm.png"),
-    mkF("stk_fortnite_llama","Llama Fortnite","High-detail 3D stylized game render in modern Fortnite art style: vibrant cel-shaded lighting, crisp textures, and dynamic colors while keeping the person's recognizable facial likeness, hairstyle, and exact pose.","#A855F7","#EC4899",S+"stk_fortnite_llama.png"),
-    mkF("stk_watercolor_art","Tranh Màu Nước","Fine-art watercolor painting on textured cold-press paper: soft wet-on-wet pigment bleeds, delicate ink contours, and luminous pastel washes while faithfully preserving the person's recognizable facial features and pose.","#06B6D4","#F43F5E",S+"stk_watercolor_art.png"),
-    mkF("stk_golden_hour","Nắng Hoàng Hôn","Natural editorial photography: preserve the person's exact face, skin texture, and pose, bathed in authentic late-afternoon golden hour sunlight with warm amber flares, soft long shadows, and cinematic film grain.","#F59E0B","#F97316",S+"stk_golden_hour.png"),
-    mkF("stk_jungle_leaf","Rừng Nhiệt Đới","Photorealistic nature portrait: preserve the person's exact face and pose while seamlessly overgrowing the background with lush tropical monstera leaves, hanging vines, and dappled sunlight filtering through the canopy.","#16A34A","#15803D",S+"stk_jungle_leaf.png"),
-    mkF("stk_cute_zombie","Zombie Chibi","Cinematic special-effects makeup portrait: transform the person into a stylized realistic zombie with pale desaturated skin, dark under-eye shadows, and subtle SFX texture while strictly preserving their exact facial identity, pose, and expression.","#10B981","#8B5CF6",S+"stk_cute_zombie.png"),
-    mkF("stk_fireworks","Pháo Hoa Rực Rỡ","Photorealistic night photography: keep the person's exact face and pose, filling the dark night sky behind them with vibrant bursting fireworks casting soft, realistic multicolored light reflections onto their face, hair, and clothing.","#EC4899","#8B5CF6",S+"stk_fireworks.png"),
-    mkF("stk_new_year_2027","Năm Mới 2027","Photorealistic festive portrait: preserve the person's exact face, identity, and pose, wearing sleek metallic gold-and-red novelty glasses shaped like '2027' with realistic lens reflections, warm party bokeh lights, and natural skin texture.","#F59E0B","#EF4444",S+"stk_new_year_2026.png"),
-    mkF("stk_harry_potter","Phù Thủy Hogwarts","Cinematic film still: dress the person in an authentic dark wool Hogwarts wizard robe with a striped house scarf and subtle wand, keeping their exact face, identity, and framing under warm candlelit castle ambiance.","#740001","#D3A625",S+"stk_harry_potter.png"),
-    mkF("stk_minecraft","Minecraft 3D","High-quality 3D voxel render with ray-traced lighting: transform the entire scene and character into detailed Minecraft blocks while keeping the person's clothing colors, hairstyle silhouette, and exact pose recognizable.","#22C55E","#0EA5E9",S+"stk_minecraft.png"),
-    mkF("stk_fire_flame","Ngọn Lửa Rực Cháy","Cinematic studio photography: preserve the person's exact face, identity, and pose, adding a realistic dynamic arc of glowing fire in the foreground with natural warm orange illumination reflecting across their face and eyes.","#F97316","#EAB308",S+"stk_fire_flame.png"),
-    mkF("stk_giant_spider","Nhện Khổng Lồ","Photorealistic edit: preserve the person's exact face, pose, and background, placing a hyper-realistic detailed tarantula perched naturally on their shoulder with accurate contact shadows and matching lighting.","#334155","#EF4444",S+"stk_giant_spider.png"),
-    mkF("stk_ocean_underwater","Thủy Cung Đại Dương","Photorealistic underwater photography: keep the person's exact face and pose submerged in crystal-clear turquoise ocean water with floating air bubbles, gentle caustic light ripples across their skin, and soft sunbeams from above.","#06B6D4","#3B82F6",S+"stk_ocean_underwater.png"),
-    mkF("stk_ufo_alien","UFO & Alien","Photorealistic candid photo: keep the person's exact face, pose, and foreground unchanged, adding a subtle glowing metallic UFO hovering high in the distant sky with realistic atmospheric perspective and soft lens glow.","#10B981","#8B5CF6",S+"stk_ufo_alien.png"),
-    mkF("stk_dio_looksmaxing","Looks-Maxxing","High-end Korean studio portrait: subtly enhance lighting, jawline definition, and crisp editorial contrast while strictly keeping the person's real facial identity, natural skin pores, and exact pose.","#F59E0B","#FDE68A",U+"stk_dio_looksmaxing.png"),
-    mkF("stk_dio_influencer","Influencer","Polished lifestyle photography: give the photo clean editorial color grading, soft diffused ring-light glow, and crisp shallow depth of field while preserving the person's exact face, identity, and pose.","#EC4899","#F9A8D4",U+"stk_dio_influencer.png"),
-    mkF("stk_dio_toothless","Toothless","Photorealistic fantasy composite: keep the person's exact face, pose, and framing, seamlessly placing a cute, detailed black Night Fury dragon with glossy scales and bright green eyes peeking beside them with matching lighting.","#0F172A","#64748B",U+"stk_dio_toothless.png"),
-    mkF("stk_dio_braces","Braces","Photorealistic close-up edit: add realistic metallic orthodontic braces with subtle silver brackets onto the person's visible teeth, strictly preserving their exact face, lips, skin texture, and pose.","#38BDF8","#E0F2FE",U+"stk_dio_braces.png"),
-    mkF("stk_dio_tatted","Tatted","Photorealistic edit: add fine-line black-and-grey ink tattoos naturally following the contours and lighting of the person's visible arms and neck, strictly preserving their exact face, identity, and pose.","#111827","#6B7280",U+"stk_dio_tatted.png"),
-    mkF("stk_dio_bearded","Beard","Photorealistic grooming edit: add a natural, well-groomed realistic beard with fine individual hair strands matching the person's hair color and ambient lighting, preserving their exact facial identity and pose.","#78350F","#D6A36A",U+"stk_dio_bearded.png"),
-    mkF("stk_dio_mohawk","Mohawk","Photorealistic hair edit: restyle the person's hair into a textured modern mohawk with realistic hair strands and natural lighting, strictly keeping their exact face, identity, and expression unchanged.","#EF4444","#FCA5A5",U+"stk_dio_mohawk.png"),
-    mkF("stk_dio_bob","Bob Cut","Photorealistic hair edit: restyle the person's hair into a sleek, natural-looking chin-length bob cut with realistic movement and shine, strictly keeping their exact face, identity, and pose unchanged.","#1F2937","#9CA3AF",U+"stk_dio_bob.png"),
-    mkF("stk_dio_bleached_hair","Blond & Bleached","Photorealistic hair color edit: naturally bleach and tone the person's hair to a stylish ash-blonde with realistic roots, highlights, and strand texture, keeping their exact face, eyebrows, and pose unchanged.","#FACC15","#FEF3C7",U+"stk_dio_bleached_hair.png"),
-    mkF("stk_dio_princess","Princess","Cinematic fairytale portrait: dress the person in an elegant pastel satin royal gown with a delicate sparkling crystal tiara resting naturally on their hair, preserving their exact face, identity, and pose.","#F472B6","#FDE68A",U+"stk_dio_princess.png"),
-    mkF("stk_dio_cash","Ca$h Money","Photorealistic editorial shot: keep the person's exact face and pose while surrounding them with crisp US dollar bills fluttering mid-air with natural motion blur, realistic shadows, and matching room lighting.","#22C55E","#BBF7D0",U+"stk_dio_cash.png"),
-    mkF("stk_dio_slimed","Slimed","Photorealistic studio effect: splash glossy, translucent neon-green slime across the person's shoulders and hair with realistic specular highlights and drips, preserving their exact facial features and expression.","#84CC16","#D9F99D",U+"stk_dio_slimed.png"),
-    mkF("stk_dio_happy_birthday","Happy Birthday","Warm candid party photography: preserve the person's exact face and pose, adding festive floating balloons, subtle falling confetti, and warm golden fairy lights in the background with natural bokeh.","#F97316","#FDE68A",U+"stk_dio_happy_birthday.png"),
-    mkF("stk_dio_flower_crown","Flower Crown","Natural daylight portrait: place a delicate woven crown of fresh pastel roses, baby's breath, and small green leaves resting naturally on the person's head with soft shadows, keeping their exact face and pose.","#FB7185","#BBF7D0",U+"stk_dio_flower_crown.png"),
-    mkF("stk_dio_cutesy","Cutesy","Soft Korean film photography: apply dreamy pastel color grading, gentle warm highlights, subtle soft-focus glow, and clean skin tones while strictly preserving the person's exact facial identity and pose.","#F9A8D4","#FCE7F3",U+"stk_dio_cutesy.png"),
-    mkF("stk_dio_sticker_face","Sticker Face","Clean die-cut vinyl sticker aesthetic: outline the person with a crisp white sticker border and subtle drop shadow over a vibrant minimal pastel backdrop while keeping their exact face and expression sharp.","#FBBF24","#FDE68A",U+"stk_dio_sticker_face.png"),
-    mkF("stk_dio_love_bug","Love Bug","Dreamy romantic portrait: preserve the person's exact face and pose, adding soft glowing translucent pink hearts and delicate light sparkles floating naturally in the foreground and background bokeh.","#F43F5E","#FECDD3",U+"stk_dio_love_bug.png"),
-    mkF("stk_dio_cowboy","Cowboy & Cowgirl","Cinematic Western portrait: dress the person in a textured suede cowboy hat, denim jacket, and bandana with natural warm sunlight, strictly preserving their exact face, identity, and pose.","#B45309","#FDE68A",U+"stk_dio_cowboy.png"),
-    mkF("stk_dio_giraffe","Giraffe","Photorealistic outdoor composite: preserve the person's exact face, pose, and framing, seamlessly placing a friendly realistic giraffe leaning its head curiously beside them with matching daylight and depth of field.","#D97706","#FDE68A",U+"stk_dio_giraffe.png"),
-    mkF("stk_dio_wedding","Wedding","Editorial wedding photography: dress the person in an elegant tailored white wedding attire with soft floral bokeh and warm romantic natural light, strictly preserving their exact face, identity, and pose.","#F8FAFC","#E2E8F0",U+"stk_dio_wedding.png"),
-    mkF("stk_dio_clown","Clown","Photorealistic theatrical makeup portrait: apply artistic, detailed clown face paint with natural skin texture showing through and a colorful ruffle collar, strictly preserving the person's exact facial structure and pose.","#EF4444","#FDE68A",U+"stk_dio_clown.png"),
-    mkF("stk_dio_sweat_hearts","Sweet Hearts","Soft aesthetic portrait: preserve the person's exact face and pose, adding delicate shimmering heart-shaped bokeh and subtle pastel sparkles floating naturally around them in soft dreamy lighting.","#FB7185","#FCE7F3",U+"stk_dio_sweat_hearts.png"),
-    mkF("stk_dio_frosty","Frosty","Photorealistic winter portrait: preserve the person's exact face and pose in a crisp snowy winter atmosphere with delicate falling snowflakes, subtle frost on their hair, and cool natural daylight.","#38BDF8","#E0F2FE",U+"stk_dio_frosty.png"),
-    mkF("stk_dio_elf","Elf","Photorealistic holiday portrait: dress the person in a cozy emerald-green and red velvet Christmas elf outfit with a pointed hat and warm festive bokeh lights, keeping their exact face, identity, and pose.","#16A34A","#FACC15",U+"stk_dio_elf.png"),
-    mkF("stk_dio_santa","Santa","Photorealistic holiday portrait: dress the person in a plush red velvet Santa suit with fluffy white fur trim and a classic Santa hat under warm cozy Christmas lights, keeping their exact face and pose.","#DC2626","#F8FAFC",U+"stk_dio_santa.png"),
-    mkF("stk_dio_easter_bunny","Easter Bunny","Soft spring portrait: add a realistic fluffy pastel bunny-ear headband resting naturally on the person's head with soft spring daylight and gentle bokeh, keeping their exact face, identity, and pose.","#F9A8D4","#E9D5FF",U+"stk_dio_easter_bunny.png"),
-    mkF("stk_dio_easter_chick","Easter Chick","Photorealistic spring edit: keep the person's exact face and pose, placing a tiny fluffy yellow baby chick perched naturally on their shoulder or hand with realistic soft shadows and matching lighting.","#FACC15","#FDE68A",U+"stk_dio_easter_chick.png"),
-    mkF("stk_dio_lucky_face","Lucky Face","Fresh daylight portrait: preserve the person's exact face and pose, adding floating fresh green four-leaf clovers with soft depth of field and subtle emerald-gold light flares.","#22C55E","#BBF7D0",U+"stk_dio_lucky_face.png"),
-    mkF("disco_lights","Disco","Photorealistic night-club photography: preserve the person's exact face, pose, and clothes while casting authentic multicolored disco-ball light spots and soft lens flares across their face and background.","#8B5CF6","#C4B5FD",U+"stk_dio_disco.png")
-  ];
-
-  var frames = [
-    mkFrame("pb_strawberry","Photobooth Berry Days","pb_strawberry"),
-    mkFrame("pb_vintage","Photobooth Happy Snap","pb_vintage"),
-    mkFrame("pb_galaxy","Photobooth Sky Diary","pb_galaxy"),
-    mkFrame("photobooth_4cut","Photobooth 4 ô","photobooth_4cut"),
-    mkFrame("photobooth_cute","Photobooth Cute","photobooth_cute"),
-    mkFrame("pb_holo_4cut","Photobooth Y2K Holo","pb_holo_4cut"),
-    mkFrame("pb_scrapbook_ripped_4cut","Photobooth Scrapbook","pb_scrapbook_ripped_4cut"),
-    mkFrame("pb_ripped_paper_4cut","Photobooth Ripped Paper","pb_ripped_paper_4cut"),
-    mkFrame("pb_denim_ripped_2x2","Photobooth Denim","pb_denim_ripped_2x2"),
-    mkFrame("photoboot","Photobooth Cổ Điển","photoboot"),
-    mkFrame("cmt_locket","Locket Việt Nam","cmt_locket"),
-    mkFrame("khung_hello_kitty_h_ng_pastel","Khung Hello Kitty Hồng","khung_hello_kitty_h_ng_pastel"),
-    mkFrame("khung_nh_n_pastel_vi_n_ren","Nơ Pastel Viền Ren","khung_nh_n_pastel_vi_n_ren"),
-    mkFrame("khung_nh_hoa_pastel_vi_n_xanh_m_nh","Hoa Xinh Pastel","khung_nh_hoa_pastel_vi_n_xanh_m_nh"),
-    mkFrame("khung_vu_ng_ng_i_sao_h_ng_pastel","Ngôi Sao Hồng","khung_vu_ng_ng_i_sao_h_ng_pastel"),
-    mkFrame("khung_nh_pastel_vi_n_s_h_i_c_u","Sò Hải Cẩu Pastel","khung_nh_pastel_vi_n_s_h_i_c_u"),
-    mkFrame("khung_nh_shin_chan_vi_n_m_nh","Shin-Chan Viền Mảnh","khung_nh_shin_chan_vi_n_m_nh"),
-    mkFrame("sinh_nh_t_hello_kitty_ho_i_c","Sinh Nhật Hello Kitty","sinh_nh_t_hello_kitty_ho_i_c"),
-    mkFrame("pb_single_y2k_silver_holo","Khung Y2K Silver Holo","pb_single_y2k_silver_holo"),
-    mkFrame("pb_single_denim_ripped","Khung Denim Cá Tính","pb_single_denim_ripped"),
-    mkFrame("pb_single_film_nostalgia","Khung Film Hoài Cổ","pb_single_film_nostalgia")
-  ];
-
-  var allF = aiF.concat(frames);
-  var allIds = [];
-  for (var ai = 0; ai < allF.length; ai++) allIds.push(allF[ai].uid);
-
-  // Giữ thêm các filter mặc định của Locket phòng trường hợp máy cần ID gốc
-  var nativeIds = [
-    "okay_wig", "influencer", "looks_maxxing", "toothless", "bye_brows",
-    "bowling_ball", "blonde_bleached", "beard", "bob_cut", "buns",
-    "tatted", "mohawk", "braces", "slimed", "princess",
-    "cash_money", "happy_birthday", "cutesy", "sticker_face",
-    "flower_crown", "love_bug", "wedding", "cowboy_cowgirl", "giraffe",
-    "clown", "easter_bunney_cutout", "easter_chick_cutout", "bearded", "leprechaun",
-    "lucky_face", "sweet_hearts", "elf_cutout", "santa_cutout", "frosty"
-  ];
-  var combinedPickerIds = allIds.concat(nativeIds);
-
-  function grp(id, title, ids) {
-    return {
-      id: id, title: { en: title, vi: title }, filterIds: ids, filter_ids: ids,
-      requires_gold: false, requiresGold: false, is_gold: false, isGold: false,
-      unlocked: true, is_unlocked: true, isUnlocked: true, free: true
-    };
-  }
-
-  var groups = [
-    grp("grp_ai", "AI Họa Hình & Art Toy", ["stk_rose_flower","stk_watercolor_art","stk_fortnite_llama","stk_minecraft","stk_harry_potter","stk_new_year_2027","disco_lights","stk_dio_toothless","stk_dio_sticker_face"]),
-    grp("grp_studio", "AI Studio & Thẩm Mỹ Hàn", ["stk_dio_looksmaxing","stk_dio_influencer","stk_dio_braces","stk_dio_tatted","stk_dio_bearded","stk_dio_bob","stk_dio_bleached_hair","stk_dio_mohawk"]),
-    grp("grp_costume", "AI Trang Phục & Lễ Hội", ["stk_superhero_cape","stk_pirate_hat","stk_dio_princess","stk_dio_cowboy","stk_dio_wedding","stk_dio_clown","stk_dio_santa","stk_dio_elf","stk_dio_easter_bunny","stk_dio_easter_chick"]),
-    grp("grp_scene", "AI Bối Cảnh & Hiệu Ứng", ["stk_volcano_lava","stk_rain_storm","stk_jungle_leaf","stk_ocean_underwater","stk_golden_hour","stk_dio_frosty","stk_fireworks","stk_fire_flame"]),
-    grp("grp_cute", "AI Dễ Thương & Tiệc Tùng", ["stk_dio_cutesy","stk_dio_flower_crown","stk_dio_love_bug","stk_dio_sweat_hearts","stk_dio_happy_birthday","stk_dio_lucky_face"]),
-    grp("grp_fun", "AI Vui Nhộn", ["stk_shrek_ogre","stk_cute_zombie","stk_giant_spider","stk_ufo_alien","stk_spooky_ghost","stk_dio_slimed","stk_dio_giraffe","stk_dio_cash"]),
-    grp("grp_phb", "Khung & Photobooth", allIds.slice(aiF.length)),
-    grp("grp_native", "Locket Originals", nativeIds)
-  ];
-
-  var cfc = {
-    allows_custom_filters: true, allowsCustomFilters: true,
-    show_filter_button: true, showFilterButton: true,
-    sheet_enabled: true, sheetEnabled: true,
-    open_sheet_immediately: false, openSheetImmediately: false,
-    referenceImageAttachmentEnabled: true, reference_image_attachment_enabled: true,
-    custom_filters_enabled: true, custom_filters_unlocked: true,
-    custom_filter_generation_enabled: true, allows_custom_prompts: true,
-    unlimited_custom_filters: true, max_custom_filters: 9999, custom_filter_quota: 9999,
-    ai_looks_enabled: true, ai_filters_enabled: true, generative_filters_enabled: true,
-    is_gold_required: false, gold_required: false, requires_gold: false, is_free: true,
-    picker_filters: combinedPickerIds, pickerFilters: combinedPickerIds,
-    filter_groups: groups, filterGroups: groups,
-    sheet_filters: groups, sheetFilters: groups,
-    remote_filters: allF, remoteFilters: allF, filters: allF
-  };
-
   Object.assign(obj.entries, {
     live_photos: JSON.stringify({
       capture: true, viewing: true, catch_up: true, widget_looping_mode: "never"
     }),
-    camera_filter_config: JSON.stringify(cfc),
-    celebrity_filter_config: JSON.stringify({
-      celebrityUid: "thawngs_custom_2027", cameraFilterConfig: cfc
-    }),
+    // Camera Styles
+    camera_styles_enabled: "true",
+    camera_styles_premium: "false",
+    camera_style_entry: "true",
+    camera_style_library: "true",
+    camera_style_gold_badge: "true",
+    camera_style_digicam: "true",
+    camera_style_point_and_shoot: "true",
+    camera_style_noir: "true",
+    camera_style_vhs: "true",
+    camera_style_disposable: "true",
+    camera_style_golden_hour: "true",
+    camera_style_atlas_35mm: "true",
+    camera_style_home_movie: "true",
+    camera_style_daydream: "true",
+    camera_style_bubblegum: "true",
+    camera_style_lofi: "true",
+    camera_style_fisheye: "true",
+    camera_style_laptop: "true",
+    camera_style_cybershot_w80: "true",
+    camera_style_funsaver: "true",
+    camera_style_instax_mini_12: "true",
+    camera_style_leica_m6: "true",
+    camera_style_polaroid_600: "true",
+    camera_style_quicksnap: "true",
+    camera_style_ricoh_gr_iii: "true",
+    camera_style_super_8: "true",
+    // Video & Camera Roll
     camera_roll_preview_enabled: "true",
     camera_roll_video_enabled: "true",
     camera_roll_video_upload_enabled: "true",
@@ -810,26 +645,9 @@
 
     overlay_items: JSON.stringify([
       {
-        section: "✏️ Tự Chỉnh Chữ, Màu & Icon",
+        section: "👑 Design Thawngs",
         items: [
-          { overlay_id: "caption:standard", source: "local", caption: { type: "standard" } },
-          { overlay_id: "caption:color_palette", source: "local", caption: { type: "color_palette" } },
-          { overlay_id: "caption:music", source: "local", caption: { type: "music" } },
-          { overlay_id: "caption:location", source: "local", caption: { type: "location" } },
-          { overlay_id: "caption:weather", source: "local", caption: { type: "weather" } },
-          { overlay_id: "caption:time", source: "local", caption: { type: "time" } },
-          { overlay_id: "caption:streak", source: "local", caption: { type: "streak" } },
-          { overlay_id: "caption:star_sign", source: "local", caption: { type: "star_sign" } },
-          { overlay_id: "caption:poll", source: "local", caption: { type: "poll" } },
-          { overlay_id: "caption:review", source: "local", caption: { type: "review" } },
-          { overlay_id: "caption:locket_count", source: "local", caption: { type: "locket_count" } },
-        ]
-      },
-      {
-        section: "🦖 Design Thawngs",
-        items: [
-          cap("thawngs_2", "Locket Gold by Thawngs", ["#FFFF66", "#FFFF00"], "💛"),
-          cap("thawngs_3", "I'm Lee Quang Thang", ["#99FFFF", "#66FFFF", "#66FF33"], "👑"),
+          cap("thawngs_2", "Locket Gold by Thawngs", ["#FFFDD0", "#87CEEB"], "💛"),
           cap("thawngs_2027", "Thawngs 2027", ["#0F172A", "#F59E0B"], "🔥")
         ]
       },
