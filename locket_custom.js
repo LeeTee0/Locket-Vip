@@ -1,7 +1,8 @@
 /***********************************************
-> Locket Custom v3.5 - by Lê Quang Thắng (Thawngs)
+> Locket Custom v3.6 - by Lê Quang Thắng (Thawngs)
 > Full Gold 60s + Full Mic + Camera Styles
 > Custom Captions (Text/Color/Emoji) + Captions 2027 + In-App Intro Popup
+> NEW v3.6: AI Camera / AI Photo Styles / AI Effects (giữ nguyên khuôn mặt)
 ***********************************************/
 
 (function () {
@@ -130,7 +131,35 @@
       celebrity_inbox: "enabled", celebrityInbox: "enabled",
       conversation_drafts: "enabled", conversationDrafts: "enabled",
       user_data_export: "enabled", userDataExport: "enabled",
-      username_suggestions: "enabled", usernameSuggestions: "enabled"
+      username_suggestions: "enabled", usernameSuggestions: "enabled",
+
+      // ---- v3.6: AI Camera / AI Photo / AI Styles / AI Effects ----
+      ai_camera: "enabled", aiCamera: "enabled",
+      ai_camera_mode: "enabled", aiCameraMode: "enabled",
+      ai_styles: "enabled", aiStyles: "enabled",
+      ai_style: "enabled", aiStyle: "enabled",
+      ai_style_picker: "enabled", aiStylePicker: "enabled",
+      ai_photo: "enabled", aiPhoto: "enabled",
+      ai_photos: "enabled", aiPhotos: "enabled",
+      ai_photo_styles: "enabled", aiPhotoStyles: "enabled",
+      ai_effects: "enabled", aiEffects: "enabled",
+      ai_photo_effects: "enabled", aiPhotoEffects: "enabled",
+      ai_filters: "enabled", aiFilters: "enabled",
+      ai_generation: "enabled", aiGeneration: "enabled",
+      ai_generations: "enabled", aiGenerations: "enabled",
+      ai_image_generation: "enabled", aiImageGeneration: "enabled",
+      ai_preview: "enabled", aiPreview: "enabled",
+      ai_enhance: "enabled", aiEnhance: "enabled",
+      ai_portrait: "enabled", aiPortrait: "enabled",
+      camera_ai: "enabled", cameraAi: "enabled", cameraAI: "enabled",
+      camera_ai_styles: "enabled", cameraAiStyles: "enabled",
+      camera_ai_effects: "enabled", cameraAiEffects: "enabled",
+      gold_ai_styles: "enabled", goldAiStyles: "enabled",
+      gold_ai_camera: "enabled", goldAiCamera: "enabled",
+      gold_ai_photo: "enabled", goldAiPhoto: "enabled",
+      unlimited_ai_generations: "enabled", unlimitedAiGenerations: "enabled",
+      unlimited_ai_photos: "enabled", unlimitedAiPhotos: "enabled",
+      remove_ai_watermark: "enabled", removeAiWatermark: "enabled"
     };
 
     Object.assign(obj.entries, {
@@ -147,7 +176,17 @@
         holiday_effects: false,
         holiday_filters: false,
         filters: false,
-        camera_filters: false
+        camera_filters: false,
+        // v3.6: tính năng AI = false => không bị chặn / không hiện paywall
+        ai_camera: false,
+        ai_styles: false,
+        ai_photo: false,
+        ai_effects: false,
+        ai_filters: false,
+        ai_generation: false,
+        camera_ai_styles: false,
+        gold_ai_styles: false,
+        unlimited_ai_generations: false
       }),
 
       paywall_presentation_config: JSON.stringify({
@@ -182,8 +221,8 @@
           }
         ],
         primary_button_title: "Bắt đầu",
-        // Đổi Date.now() thành "thawngs_intro_v35" nếu bạn chỉ muốn hiện 1 lần duy nhất
-        campaign: "thawngs_intro_v35_" + String(Date.now()),
+        // Đổi Date.now() thành "thawngs_intro_v36" nếu bạn chỉ muốn hiện 1 lần duy nhất
+        campaign: "thawngs_intro_v36_" + String(Date.now()),
         start_at: "2020-01-01T00:00:00",
         end_at: "2099-12-31T23:59:59",
         use_local_time_zone: true
@@ -394,6 +433,178 @@
       camera_stabilization_enabled: "true",
       video_stabilization_enabled: "true",
       high_quality_video_playback: "true"
+    });
+
+    // ============================================================
+    // 3B. AI CAMERA & AI PHOTO STYLES (MỚI v3.6)
+    //     - Chỉnh hạn mức / cờ ở khối "AI_LIMIT" & Object.assign bên dưới
+    //     - Thêm / bớt style: sửa danh sách aiStylesList (dùng hàm aiStyle)
+    // ============================================================
+    var AI_LIMIT = 9999;
+    var AI_LIMIT_STR = String(AI_LIMIT);
+
+    // Câu ràng buộc giữ nguyên khuôn mặt, tự động nối vào MỌI prompt
+    var AI_FACE_LOCK =
+      " Strictly preserve the original face identity, facial structure, facial proportions, " +
+      "skin tone, eye shape, hairline and natural expression of the subject. " +
+      "Do not alter, beautify, age or reshape the face. The person must remain clearly recognizable. " +
+      "Keep the original pose and composition. No extra people, no text, no watermark, no distortion.";
+
+    // Helper: aiStyle(id, tên, danh mục, prompt gốc [, emoji])
+    var aiStyle = function (id, name, category, prompt, emoji) {
+      return {
+        id: id,
+        style_id: id,
+        name: name,
+        title: name,
+        category: category,
+        emoji: emoji || "✨",
+        is_gold: false,
+        is_premium: false,
+        is_locked: false,
+        enabled: true,
+        prompt: prompt + AI_FACE_LOCK,
+        negative_prompt: "face change, different person, deformed face, extra fingers, blurry, low quality, watermark, text"
+      };
+    };
+
+    var aiStylesList = [
+      aiStyle("ai_studio_portrait", "Studio Portrait sang trọng", "portrait",
+        "Luxury professional studio portrait, soft cinematic key light with gentle rim light, clean dark gradient backdrop, " +
+        "high-end fashion magazine retouching, sharp 85mm lens, shallow depth of field, premium editorial look, 8k detail.", "📸"),
+      aiStyle("ai_film_kodak_35mm", "Film Kodak 35mm", "film",
+        "Authentic Kodak Portra 400 35mm film photograph, warm natural tones, fine film grain, soft halation, " +
+        "subtle light leaks, nostalgic analog colors, candid documentary feel.", "🎞️"),
+      aiStyle("ai_anime_ghibli", "Anime / Ghibli", "anime",
+        "Studio Ghibli inspired hand-painted anime illustration, soft watercolor backgrounds, lush clouds and greenery, " +
+        "gentle warm lighting, clean line art, dreamy and wholesome atmosphere.", "🌿"),
+      aiStyle("ai_cyberpunk_neon", "Cyberpunk Neon", "scifi",
+        "Cyberpunk night city portrait, vivid pink and cyan neon lights reflecting on the skin, rainy futuristic street, " +
+        "holographic signs, volumetric fog, cinematic blade-runner mood, high contrast.", "🌃"),
+      aiStyle("ai_tet_2027_aodai", "Tết 2027 / Áo dài", "tet",
+        "Vietnamese Lunar New Year 2027 celebration portrait, elegant traditional red and gold ao dai, " +
+        "blooming apricot blossoms and peach flowers, red lanterns, festive warm golden light, joyful spring atmosphere.", "🧧"),
+      aiStyle("ai_3d_toy_pixar", "3D Toy / Pixar", "3d",
+        "Cute 3D animated character in Pixar style, glossy soft plastic toy-like rendering, big expressive eyes kept true to the subject, " +
+        "smooth subsurface skin shading, colorful playful background, soft studio lighting.", "🧸"),
+      aiStyle("ai_y2k_digicam", "Y2K Digicam", "retro",
+        "Early-2000s Y2K compact digital camera snapshot, direct on-camera flash, slightly oversaturated colors, " +
+        "soft low-resolution sensor look, glossy highlights, nostalgic party vibe.", "📟"),
+      aiStyle("ai_oil_painting", "Tranh sơn dầu", "art",
+        "Classical oil painting portrait, rich visible brush strokes, impasto texture, Rembrandt chiaroscuro lighting, " +
+        "museum-quality canvas, warm earthy palette, fine art masterpiece.", "🎨"),
+      aiStyle("ai_golden_hour", "Golden Hour Glow", "portrait",
+        "Dreamy golden hour portrait, warm sunset backlight, glowing hair rim light, soft lens flare, " +
+        "creamy bokeh background, romantic natural color grading.", "🌅"),
+      aiStyle("ai_vintage_noir", "Noir Đen Trắng", "film",
+        "Classic black and white film noir portrait, dramatic high-contrast lighting, deep shadows, " +
+        "subtle film grain, timeless 1940s cinematic atmosphere.", "🕶️")
+    ];
+
+    // Dạng rút gọn cho picker (id / name / emoji / category)
+    var aiStylePickerList = [];
+    var aiStyleIds = [];
+    for (var ai = 0; ai < aiStylesList.length; ai++) {
+      aiStylePickerList.push({
+        id: aiStylesList[ai].id,
+        name: aiStylesList[ai].name,
+        emoji: aiStylesList[ai].emoji,
+        category: aiStylesList[ai].category,
+        is_gold: false,
+        is_premium: false
+      });
+      aiStyleIds.push(aiStylesList[ai].id);
+    }
+
+    Object.assign(obj.entries, {
+      // --- Cờ bật AI trên camera ---
+      ai_camera_enabled: "true",
+      ai_camera_mode_enabled: "true",
+      ai_camera_entry: "true",
+      ai_camera_button_enabled: "true",
+      ai_camera_preview_enabled: "true",
+      ai_preview_enabled: "true",
+      ai_live_preview: "true",
+      ai_photo_enabled: "true",
+      ai_photos_enabled: "true",
+      ai_photo_styles_enabled: "true",
+      ai_photo_effects_enabled: "true",
+      ai_styles_enabled: "true",
+      ai_style_picker_enabled: "true",
+      ai_style_library: "true",
+      ai_style_selector_visible: "true",
+      ai_effects_enabled: "true",
+      ai_filters_enabled: "true",
+      ai_generation_enabled: "true",
+      ai_image_generation_enabled: "true",
+      ai_enhance_enabled: "true",
+      camera_ai_enabled: "true",
+      camera_ai_styles_enabled: "true",
+      camera_ai_effects_enabled: "true",
+      camera_ai_style_picker: "true",
+      gold_ai_styles_enabled: "true",
+      gold_ai_camera_enabled: "true",
+      ai_styles_premium: "false",
+      ai_photo_premium: "false",
+      ai_camera_premium: "false",
+      ai_requires_gold: "false",
+      ai_paywall_enabled: "false",
+      ai_upsell_enabled: "false",
+
+      // --- Watermark ---
+      ai_watermark_enabled: "false",
+      ai_photo_watermark: "false",
+      ai_camera_watermark: "false",
+      ai_remove_watermark: "true",
+      save_ai_photo_without_watermark: "true",
+
+      // --- Giới hạn lượt tạo AI (nới rộng) ---
+      ai_daily_limit: AI_LIMIT_STR,
+      ai_daily_generation_limit: AI_LIMIT_STR,
+      ai_max_generations_per_day: AI_LIMIT_STR,
+      ai_generation_limit: AI_LIMIT_STR,
+      ai_generation_daily_limit: AI_LIMIT_STR,
+      ai_photo_daily_limit: AI_LIMIT_STR,
+      ai_styles_daily_limit: AI_LIMIT_STR,
+      ai_free_generations_per_day: AI_LIMIT_STR,
+      ai_gold_generations_per_day: AI_LIMIT_STR,
+      ai_remaining_generations: AI_LIMIT_STR,
+      ai_max_retries: "99",
+      unlimited_ai_generations: "true",
+      unlimited_ai_photos: "true",
+      ai_generation_cooldown_seconds: "0",
+      ai_cooldown_seconds: "0",
+
+      // --- Cấu hình dạng JSON ---
+      ai_camera_config: JSON.stringify({
+        enabled: true,
+        preview_enabled: true,
+        style_picker_enabled: true,
+        watermark: false,
+        premium_required: false,
+        gold_required: false,
+        daily_limit: AI_LIMIT,
+        remaining: AI_LIMIT,
+        cooldown_seconds: 0,
+        default_style: aiStylesList[0].id
+      }),
+      ai_generation_limits: JSON.stringify({
+        free: AI_LIMIT, gold: AI_LIMIT, daily: AI_LIMIT, per_day: AI_LIMIT,
+        remaining: AI_LIMIT, unlimited: true
+      }),
+
+      // --- Bộ style AI (nhiều key để tương thích nhiều tên gọi) ---
+      ai_styles: JSON.stringify(aiStylesList),
+      ai_photo_styles: JSON.stringify(aiStylesList),
+      camera_ai_styles: JSON.stringify(aiStylesList),
+      ai_styles_config: JSON.stringify({
+        enabled: true,
+        unlock_all_styles: true,
+        default_style: aiStylesList[0].id,
+        styles: aiStylesList
+      }),
+      ai_style_picker_items: JSON.stringify(aiStylePickerList),
+      ai_style_ids: JSON.stringify(aiStyleIds)
     });
 
     // ============================================================
@@ -777,7 +988,7 @@
     }
     headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
     headers["Pragma"] = "no-cache";
-    headers["etag"] = '"thawngs-v35-' + bodyStr.length.toString(16) + '"';
+    headers["etag"] = '"thawngs-v36-' + bodyStr.length.toString(16) + '"';
 
     var out = {
       status: (typeof $task !== "undefined") ? "HTTP/1.1 200 OK" : 200,
@@ -787,7 +998,7 @@
 
     $done(out);
   } catch (err) {
-    console.log("[Locket Custom v3.5] Lỗi runtime, giữ nguyên phản hồi gốc:", err && err.message ? err.message : err);
+    console.log("[Locket Custom v3.6] Lỗi runtime, giữ nguyên phản hồi gốc:", err && err.message ? err.message : err);
     $done({});
   }
 })();
